@@ -19,6 +19,9 @@ body {
   -webkit-font-smoothing: antialiased;
   /* Не оставлять одно слово в последней строке (остальное — типограф, src/lib/typograph.ts). */
   text-wrap: pretty;
+  /* Если чужой стиль (расширение, симулятор телефона) задаст html и body overflow-x: hidden, sticky — шапка и
+     полоса тарифа — отцепится. Предположение по скриншоту 29.12.2026: не подтвердится — удалить. */
+  overflow: visible !important;
 }
 
 :where(h1, h2, h3) {

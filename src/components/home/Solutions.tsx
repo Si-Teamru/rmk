@@ -1,6 +1,8 @@
 /**
  * «Найдите решение» + плашка «Не нашли задачу?»: desktop 3016:1176, mobile 3021:613.
  * Direction Card 3014:304 (r24 = пункт r8 + поле 16), Direction Item 3014:300 — «зебра» у чётного пункта.
+ * От 1024 пункты трёх карточек стоят на общих линиях (subgrid): шапка + 3 пункта = 4 строки сетки.
+ * shortcut: ровно 3 карточки по 3 пункта (4-й пункт ляжет на 3-й), переделать при подключении CMS.
  * Hover пунктов в ките не нарисован — только кольцо фокуса.
  */
 import { home } from '@/data/home'
@@ -23,22 +25,22 @@ export function Solutions() {
             </p>
           </div>
 
-          <div className="grid gap-grid-gutter lg:grid-cols-3 lg:gap-x-8">
+          <div className="grid gap-grid-gutter lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
             {directions.map((d) => (
               <article
                 key={d.title}
-                className="flex flex-col overflow-clip rounded-24 bg-bg-navy shadow-card"
+                className="flex flex-col overflow-clip rounded-24 bg-bg-navy shadow-card lg:row-span-4 lg:grid lg:grid-rows-subgrid"
               >
                 <div className="flex flex-col gap-2 p-6 text-text-inverse">
                   <h3 className="type-h3">{d.title}</h3>
                   <p className="type-body-s-medium">{d.text}</p>
                 </div>
-                <ul className="flex flex-1 flex-col rounded-24 bg-bg-soft p-4">
+                <ul className="flex flex-1 flex-col rounded-24 bg-bg-soft p-4 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
                   {d.items.map((item, i) => (
                     <li key={item.title}>
                       <a
                         href={item.href}
-                        className={`flex items-start gap-2 rounded-8 px-2 py-4 ${i % 2 ? 'bg-bg-glass' : ''}`}
+                        className={`flex h-full items-start gap-2 rounded-8 px-2 py-4 ${i % 2 ? 'bg-bg-glass' : ''}`}
                       >
                         <span className="w-8 shrink-0 type-step-number text-accent-blue">
                           {String(i + 1).padStart(2, '0')}
