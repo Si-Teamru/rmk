@@ -1,3 +1,4 @@
+Copyright 2025 Vlad Churkin (https://www.behance.net/churkinvlad) — Bounded, modification of Unbounded
 Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

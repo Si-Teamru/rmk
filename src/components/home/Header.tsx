@@ -66,7 +66,7 @@ export function Header() {
         </button>
       </div>
 
-      <MobileMenu />
+      <MobileMenu {...home.header} />
     </StickyHeader>
   )
 }

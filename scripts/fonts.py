@@ -1,10 +1,10 @@
 """Шрифты сайта -> src/app/fonts/*.woff2: латиница, кириллица, типографские знаки (подключение — src/app/fonts.ts).
 
 - Hauora (OFL, Wayne Shih): в npm нет, исходники — установленные в системе otf, начертания из стилей Figma.
-- Unbounded (OFL): variable-шрифт из github.com/google/fonts/tree/main/ofl/unbounded (Unbounded[wght].ttf).
+- Bounded (OFL): variable-шрифт Bounded-Variable.ttf, версия 3.0, ось wght 200–900 (установлен в системе).
   В нём нет неразрывного дефиса U+2011, который ставит типограф, — добавляем его на глиф обычного дефиса.
 
-Запуск: npm run fonts -- <папка с Hauora-*.otf> <Unbounded[wght].ttf>   (pip install fonttools brotli)
+Запуск: npm run fonts -- <папка с Hauora-*.otf> <Bounded-Variable.ttf>   (pip install fonttools brotli)
 """
 import os
 import sys
@@ -12,7 +12,7 @@ from fontTools import subset
 
 if len(sys.argv) < 3:
     sys.exit(__doc__)
-hauora_dir, unbounded_ttf = sys.argv[1], sys.argv[2]
+hauora_dir, bounded_ttf = sys.argv[1], sys.argv[2]
 out = os.path.join(os.path.dirname(__file__), '..', 'src', 'app', 'fonts')
 os.makedirs(out, exist_ok=True)
 
@@ -42,4 +42,4 @@ def build(src, dest):
 # Начертания Hauora из стилей Figma: Regular 400, Medium 500, Bold 700, ExtraBold 800.
 for w in ['Regular', 'Medium', 'Bold', 'ExtraBold']:
     build(os.path.join(hauora_dir, f'Hauora-{w}.otf'), os.path.join(out, f'hauora-{w.lower()}.woff2'))
-build(unbounded_ttf, os.path.join(out, 'unbounded-variable.woff2'))
+build(bounded_ttf, os.path.join(out, 'bounded-variable.woff2'))

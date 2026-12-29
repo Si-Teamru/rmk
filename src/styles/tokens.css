@@ -14,6 +14,7 @@
   --bg-navy-glass: #012149c4;
   --bg-navy-raised: #002552;
   --bg-soft: #edf1f9;
+  --bg-soft-light: #f5f7fc;
   --bg-white: #ffffff;
   --border-subtle: #01214938;
   --text-inverse: #ffffff;
@@ -75,6 +76,12 @@
   --type-nav-link-size: 15px;
   --type-nav-link-line-height: 1.33;
   --type-nav-link-weight: 700;
+  --type-person-name-size: 16px;
+  --type-person-name-line-height: 1.25;
+  --type-person-name-weight: 700;
+  --type-price-size: clamp(24px, 20.6667px + 0.9259vw, 34px);
+  --type-price-line-height: 1.18;
+  --type-price-weight: 600;
   --type-stat-l-size: clamp(48px, 42.6667px + 1.4815vw, 64px);
   --type-stat-l-line-height: 1;
   --type-stat-l-weight: 500;
@@ -97,6 +104,7 @@
     --type-display-line-height: 1.33;
     --type-h3-line-height: 1.33;
     --type-lead-line-height: 1.43;
+    --type-price-line-height: 1.33;
     --type-stat-xl-line-height: 1;
   }
 }
@@ -121,6 +129,7 @@
   --color-bg-navy-glass: var(--bg-navy-glass);
   --color-bg-navy-raised: var(--bg-navy-raised);
   --color-bg-soft: var(--bg-soft);
+  --color-bg-soft-light: var(--bg-soft-light);
   --color-bg-white: var(--bg-white);
   --color-border-subtle: var(--border-subtle);
   --spacing-block-gap: var(--layout-block-gap);
@@ -224,6 +233,18 @@
   font-size: var(--type-nav-link-size);
   line-height: var(--type-nav-link-line-height);
   font-weight: var(--type-nav-link-weight);
+}
+@utility type-person-name {
+  font-family: var(--font-display);
+  font-size: var(--type-person-name-size);
+  line-height: var(--type-person-name-line-height);
+  font-weight: var(--type-person-name-weight);
+}
+@utility type-price {
+  font-family: var(--font-display);
+  font-size: var(--type-price-size);
+  line-height: var(--type-price-line-height);
+  font-weight: var(--type-price-weight);
 }
 @utility type-stat-l {
   font-family: var(--font-display);

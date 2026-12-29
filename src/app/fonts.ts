@@ -13,9 +13,9 @@ export const hauora = localFont({
   display: 'swap',
 })
 
-export const unbounded = localFont({
-  src: './fonts/unbounded-variable.woff2',
+export const bounded = localFont({
+  src: './fonts/bounded-variable.woff2',
   weight: '200 900',
-  variable: '--font-unbounded',
+  variable: '--font-bounded',
   display: 'swap',
 })

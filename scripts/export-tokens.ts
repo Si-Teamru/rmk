@@ -20,7 +20,7 @@ const DESKTOP_VW = 1440
 /** Порог переключения неинтерполируемых свойств (вес, межстрочный). */
 const MOBILE_BREAKPOINT = 768
 const FAMILY: Record<string, string> = {
-  Unbounded: 'var(--font-display)',
+  Bounded: 'var(--font-display)',
   Hauora: 'var(--font-sans)',
 }
 
