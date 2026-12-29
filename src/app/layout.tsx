@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import React from 'react'
 
-import { hauora, unbounded } from './fonts'
+import { bounded, hauora } from './fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -17,7 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="ru"
-      className={`${hauora.variable} ${unbounded.variable} scroll-pt-16 xl:scroll-pt-19`}
+      // Сверху — закреплённая шапка, снизу до 1280 — полоса с суммой тарифа (72): фокус не прячется под ними
+      className={`${hauora.variable} ${bounded.variable} scroll-pt-16 scroll-pb-24 xl:scroll-pt-19 xl:scroll-pb-0`}
     >
       <body>{children}</body>
     </html>

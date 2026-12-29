@@ -39,7 +39,7 @@ export function Cases() {
                   <p>
                     <span className={em}>{c.fine.label}</span>{' '}
                     <span className="font-display leading-[1.2]">
-                      {/* Числа крупнее: «от 3 до 15» → 3 и 15 — Unbounded Medium 20 */}
+                      {/* Числа крупнее: «от 3 до 15» → 3 и 15 — Bounded Medium 20 */}
                       {c.fine.value.split(/(\d+)/).map((part, i) =>
                         i % 2 ? (
                           <span key={i} className={`${em} text-[1.25rem]`}>

@@ -4,11 +4,10 @@
  * Открытое мобильное меню — в макете не нарисовано, временный список в popover (согласовать в Figma).
  * Клиентский только ради закрытия по нажатию на пункт: popover сам закрывается лишь по Esc и клику мимо.
  */
-import { home } from '@/data/home'
+// Только тип: данные приходят из Header, иначе в браузер уедут тексты всей главной.
+import type { home } from '@/data/home'
 
-const { nav, phone, signUp } = home.header
-
-export function MobileMenu() {
+export function MobileMenu({ nav, phone, signUp }: (typeof home)['header']) {
   return (
     <nav
       onClick={(e) => (e.target as Element).closest('a') && e.currentTarget.hidePopover()}
