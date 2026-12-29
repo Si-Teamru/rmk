@@ -92,7 +92,7 @@ export const home = typographDeep({
       { label: 'Кейсы', href: '#cases' },
       { label: 'Консультация', href: '#' },
       { label: 'ИИ юрист 24/7', href: '#' },
-      { label: 'Команда', href: '#team' },
+      { label: 'Команда', href: '#specialists' },
       { label: 'Автоматизация', href: '#' },
       { label: 'Контакты', href: '#' },
     ],

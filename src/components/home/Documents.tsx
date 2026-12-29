@@ -2,6 +2,8 @@
  * «Документальная защищённость»: desktop 3279:2912, mobile 3279:3452, раскрытый пакет — 3280:4866, 3280:4925.
  * Package Row 3167:345: число документов раскрывает список — родной <details>, работает без JS.
  * Button / Package 3166:295: «Скачать» (файл сразу) / «Заказать» (форма); меньше 768 — только иконка 44 × 44.
+ * Номер и кнопка — по центру первой строки названия, при раскрытии не двигаются: рамка номера = высоте кнопки,
+ * у текста сверху (высота кнопки − строка 20) / 2.
  * Две колонки — от 1024. Меньше 768 видно 6 пакетов, остальные и сноску открывает PackageList.
  */
 import { home } from '@/data/home'
@@ -20,14 +22,14 @@ function Row({ index }: { index: number }) {
   const p = packages[index]
   return (
     <li
-      className={`relative flex items-center gap-2 py-4 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-text-primary/16 has-[[open]]:items-start md:gap-4 ${
+      className={`relative flex items-start gap-2 pt-2 pb-4 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-text-primary/16 md:gap-4 md:pt-2.5 ${
         index === packages.length - 1 ? 'after:hidden' : index === half - 1 ? 'lg:after:hidden' : ''
       } ${index === VISIBLE - 1 ? 'max-md:group-not-data-open/list:after:hidden' : ''} ${index >= VISIBLE ? 'package-more max-md:group-not-data-open/list:hidden' : ''}`}
     >
-      <span className="w-8 shrink-0 type-step-number text-accent-blue">
+      <span className="flex h-11 w-8 shrink-0 items-center type-step-number text-accent-blue md:h-10">
         {String(index + 1).padStart(2, '0')}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-3 md:pt-2.5">
         <h3 className="type-card-title text-pretty">{p.title}</h3>
         <details className="group/details">
           {/* after — зона нажатия 44 при высоте строки 16–20 */}
