@@ -34,7 +34,7 @@ function Stat({
     <div
       className={`flex flex-col gap-1 md:flex-row md:items-center md:gap-4 ${accent ? 'text-accent-blue' : ''}`}
     >
-      <p className="type-h4 md:w-44 md:shrink-0">{label}</p>
+      <p className="type-h4 md:w-32 md:shrink-0">{label}</p>
       <p className="flex items-baseline gap-3 whitespace-nowrap uppercase">
         <span className="type-stat-xl">{value}</span>
         <span className="type-stat-unit">{unit}</span>
@@ -79,28 +79,31 @@ export function Team() {
       </div>
 
       <div className="relative mx-container-padding mt-2 overflow-clip rounded-24 bg-bg-navy-raised lg:mx-0 lg:mt-0 lg:w-117.5 lg:shrink-0">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4">
-          <p className="flex flex-col items-end font-display font-medium whitespace-nowrap">
-            {/* «+» 36 px — в Figma отдельного стиля нет, завести text_stat-sign */}
-            <span className="leading-none uppercase">
-              <span className="text-[2.25rem]">+ </span>
-              <span className="type-stat-l">{r.times}</span>
-            </span>
-            <span className="type-h4">{r.timesUnit}</span>
-          </p>
-          <Icon name="arrow-up" className="text-accent-blue" />
-          <p className="min-w-50 flex-1 type-label">{r.caption}</p>
-        </div>
+        <h3 className="px-6 py-4 type-h4">{r.title}</h3>
 
         <div className="flex flex-col gap-4 rounded-24 bg-bg-white px-2 pt-6 pb-2 text-text-primary">
           <div className="flex flex-col gap-4 px-4">
-            <Stat {...r.offer} />
+            <Stat {...r.claim} />
             <hr className="h-px border-0 bg-border-subtle" />
             <Stat {...r.total} accent />
           </div>
-          <div className="flex flex-col gap-2 rounded-16 bg-bg-soft p-4">
+          <div className="group/about flex flex-col gap-2 rounded-16 bg-bg-soft p-4">
             <p className="type-h4">{r.aboutTitle}</p>
-            <p className="type-body-m">{r.about}</p>
+            {/* Свёрнуто — 3 строки (min-height держит сжатую строку сетки), последняя гаснет в фон */}
+            <div className="relative grid grid-rows-[0fr] type-body-m transition-[grid-template-rows] duration-250 ease-out group-has-[details[open]]/about:grid-rows-[1fr] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5lh] after:bg-linear-to-t after:from-bg-soft after:transition-opacity after:duration-250 group-has-[details[open]]/about:after:opacity-0 motion-reduce:transition-none motion-reduce:after:transition-none">
+              <p className="min-h-[3lh] overflow-hidden">{r.about}</p>
+            </div>
+            {/* Текст снаружи: <details> только хранит состояние, первые строки видны и в свёрнутом виде */}
+            <details className="group/more">
+              <summary className="relative flex w-fit cursor-pointer list-none items-center gap-1 rounded-4 type-button-s text-accent-blue transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-inset-y-3 hover:text-accent-blue-pressed [&::-webkit-details-marker]:hidden">
+                <span className="group-open/more:hidden">{r.more}</span>
+                <span className="hidden group-open/more:inline">{r.less}</span>
+                <Icon
+                  name="chevron-down"
+                  className="transition-transform duration-250 ease-out group-open/more:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+            </details>
             <div className="flex items-center justify-between pt-2">
               <a href={r.link.href} className="rounded-4 type-h4 underline">
                 {r.link.label}

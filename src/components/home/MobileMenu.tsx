@@ -14,7 +14,7 @@ export function MobileMenu({ nav, phone, signUp }: (typeof home)['header']) {
       id="menu"
       popover="auto"
       aria-label="Основное меню"
-      className="inset-x-wide-padding top-16 m-0 w-auto rounded-16 bg-bg-white p-4 text-text-primary shadow-card"
+      className="inset-x-wide-padding top-16 m-0 w-auto rounded-16 bg-bg-white p-4 text-text-primary opacity-0 shadow-card transition-[opacity,display,overlay] transition-discrete duration-150 ease-out open:opacity-100 starting:open:opacity-0"
     >
       <ul className="flex flex-col">
         {nav.map((l) => (

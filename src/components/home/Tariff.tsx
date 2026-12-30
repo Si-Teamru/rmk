@@ -9,12 +9,13 @@
  * секции): нажатие на сумму прокручивает к расчёту — в макете действие не описано, предложение.
  */
 import { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 // Только типы: данные приходят со страницы, иначе в браузер уедут тексты всей главной.
 import type { home, Service } from '@/data/home'
 import { calculate, from, rub } from '@/lib/tariff'
 
-import { ButtonPrimary, ButtonSmall, Icon, Rich } from '../ui'
+import { ButtonPrimary, ButtonSmall, Collapse, collapse, Icon, Rich } from '../ui'
 
 type TariffData = (typeof home)['tariff']
 type Plan = TariffData['plans'][number]
@@ -28,6 +29,19 @@ const filters = [
 
 const periods = { monthly: 'каждый месяц', once: 'разово', request: 'рассчитаем в\u00a0заявке' }
 
+/**
+ * Карточка не видна целиком между шапкой и полосой с суммой — плавно поставить её по центру.
+ * Не помещается (телефон боком) — по низу: там кнопка «Выбран».
+ */
+function center(card: HTMLElement) {
+  const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement)
+  const from = parseFloat(scrollPaddingTop)
+  const to = innerHeight - parseFloat(scrollPaddingBottom)
+  const { top, bottom, height } = card.getBoundingClientRect()
+  if (top < from || bottom > to)
+    card.scrollIntoView({ block: height > to - from ? 'end' : 'center' })
+}
+
 function PlanOption({
   plan,
   checked,
@@ -38,65 +52,83 @@ function PlanOption({
   onSelect: () => void
 }) {
   const id = useId()
+
+  const select = (radio: HTMLInputElement) => {
+    const card = radio.closest('label')!
+    flushSync(onSelect)
+    // Меньше 768 карточки меняют высоту — прокручивать, когда они встали на место
+    const resizing = card
+      .parentElement!.getAnimations({ subtree: true })
+      .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows')
+    Promise.allSettled(resizing.map((a) => a.finished)).then(() => radio.checked && center(card))
+  }
+
   return (
     <label
-      className={`group relative flex cursor-pointer bg-bg-white text-text-primary has-focus-visible:focus-ring md:min-h-96 md:rounded-24 ${checked ? 'rounded-24' : 'rounded-16'}`}
+      className={`group relative flex cursor-pointer flex-col bg-bg-white text-text-primary transition-[border-radius] duration-250 ease-out has-focus-visible:focus-ring motion-reduce:transition-none md:min-h-96 md:rounded-24 ${checked ? 'rounded-24' : 'rounded-16'}`}
     >
+      {/* Невидимое поле накрывает карточку, а не sr-only: к скрытому вверху браузер при нажатии рывком прокручивал страницу */}
       <input
         type="radio"
         name="plan"
         value={plan.id}
         checked={checked}
-        onChange={onSelect}
+        onChange={(e) => select(e.currentTarget)}
         aria-labelledby={`${id}-name ${id}-price`}
         aria-describedby={`${id}-terms ${id}-features`}
-        className="sr-only"
+        className="absolute inset-0 z-1 size-full cursor-pointer appearance-none opacity-0"
       />
 
-      {!checked && (
-        <span className="flex w-full items-center gap-3 p-4 md:hidden">
-          <span className="size-6 shrink-0 rounded-full border-2 border-accent-blue" />
-          <span className="flex flex-1 flex-col gap-1">
-            <span className="type-h4">{plan.name}</span>
-            <span className="type-body-s">{plan.hours}</span>
+      <span className={`md:hidden ${collapse(!checked)}`}>
+        <span className="min-h-0 overflow-hidden">
+          <span className="flex items-center gap-3 p-4">
+            <span className="size-6 shrink-0 rounded-full border-2 border-accent-blue" />
+            <span className="flex flex-1 flex-col gap-1">
+              <span className="type-h4">{plan.name}</span>
+              <span className="type-body-s">{plan.hours}</span>
+            </span>
+            <span className="type-h4 whitespace-nowrap">{rub(plan.price)}</span>
           </span>
-          <span className="type-h4 whitespace-nowrap">{rub(plan.price)}</span>
         </span>
-      )}
+      </span>
 
       <span
-        className={`w-full flex-col gap-4 p-4 md:flex md:p-6 xl:max-[1400px]:px-5 ${checked ? 'flex' : 'hidden'}`}
+        className={`md:visible md:flex-1 md:grid-rows-[1fr] md:opacity-100 ${collapse(checked)}`}
       >
-        <span className="flex flex-col gap-1">
-          <span id={`${id}-name`} className="type-h3">
-            {plan.name}
-          </span>
-          <span id={`${id}-terms`} className="type-body-s">
-            {plan.hours} · {plan.term}
-          </span>
-        </span>
-        <span id={`${id}-features`} className="flex flex-1 flex-col gap-2">
-          {plan.features.map((f) => (
-            <span key={f} className="flex gap-2 type-body-m">
-              <Icon name="check" className="text-accent-blue" />
-              {f}
+        <span className="flex min-h-0 flex-col overflow-hidden">
+          <span className="flex flex-1 flex-col gap-4 p-4 md:p-6 xl:max-[1400px]:px-5">
+            <span className="flex flex-col gap-1">
+              <span id={`${id}-name`} className="type-h3">
+                {plan.name}
+              </span>
+              <span id={`${id}-terms`} className="type-body-s">
+                {plan.hours} · {plan.term}
+              </span>
             </span>
-          ))}
-        </span>
-        <span id={`${id}-price`} className="flex items-baseline gap-2 whitespace-nowrap">
-          <span className="type-price">{rub(plan.price)}</span>
-          <span className="type-body-m">/ мес.</span>
-        </span>
-        <span
-          aria-hidden
-          className={`flex h-11 items-center justify-center gap-2 rounded-8 border type-button-s transition-colors duration-150 ease-out md:h-10 ${
-            checked
-              ? 'border-bg-navy bg-bg-navy text-text-inverse'
-              : 'border-text-primary group-hover:bg-bg-navy group-hover:text-text-inverse'
-          }`}
-        >
-          {checked && <Icon name="check" />}
-          {checked ? 'Выбран' : 'Выбрать'}
+            <span id={`${id}-features`} className="flex flex-1 flex-col gap-2">
+              {plan.features.map((f) => (
+                <span key={f} className="flex gap-2 type-body-m">
+                  <Icon name="check" className="text-accent-blue" />
+                  {f}
+                </span>
+              ))}
+            </span>
+            <span id={`${id}-price`} className="flex items-baseline gap-2 whitespace-nowrap">
+              <span className="type-price">{rub(plan.price)}</span>
+              <span className="type-body-m">/ мес.</span>
+            </span>
+            <span
+              aria-hidden
+              className={`flex h-11 items-center justify-center gap-2 rounded-8 border type-button-s transition-colors duration-150 ease-out md:h-10 ${
+                checked
+                  ? 'border-bg-navy bg-bg-navy text-text-inverse'
+                  : 'border-text-primary group-hover:bg-bg-navy group-hover:text-text-inverse'
+              }`}
+            >
+              {checked && <Icon name="check" />}
+              {checked ? 'Выбран' : 'Выбрать'}
+            </span>
+          </span>
         </span>
       </span>
     </label>
@@ -153,11 +185,12 @@ function ServiceRow({
   )
 }
 
-function Line({ label, value }: { label: string; value: string }) {
+/** Строка расчёта. Невыбранные услуги тоже в разметке, но сжаты до 0 — чтобы появлялись плавно. */
+function Line({ label, value, open = true }: { label: string; value: string; open?: boolean }) {
   return (
-    <div className="flex gap-4">
-      <dt className="flex-1 type-body-m">{label}</dt>
-      <dd className="type-card-title whitespace-nowrap">{value}</dd>
+    <div className={`grid-cols-[1fr_auto] gap-x-4 ${collapse(open)} ${open ? 'mt-2' : ''}`}>
+      <dt className="min-h-0 overflow-hidden type-body-m">{label}</dt>
+      <dd className="min-h-0 overflow-hidden type-card-title whitespace-nowrap">{value}</dd>
     </div>
   )
 }
@@ -166,25 +199,24 @@ function Line({ label, value }: { label: string; value: string }) {
 function Group<S extends Service>({
   title,
   items,
+  selected,
   value,
 }: {
   title: string
   items: S[]
+  selected: string[]
   value: (s: S) => string
 }) {
-  if (!items.length) return null
   return (
-    <>
-      <hr className="h-px border-0 bg-bg-white/30" />
-      <div className="flex flex-col gap-2">
-        <h4 className="type-card-title">{title}</h4>
-        <dl className="flex flex-col gap-2">
-          {items.map((s) => (
-            <Line key={s.id} label={s.title} value={value(s)} />
-          ))}
-        </dl>
-      </div>
-    </>
+    <Collapse open={items.some((s) => selected.includes(s.id))}>
+      <hr className="mt-4 mb-4 h-px border-0 bg-bg-white/30" />
+      <h4 className="type-card-title">{title}</h4>
+      <dl>
+        {items.map((s) => (
+          <Line key={s.id} label={s.title} value={value(s)} open={selected.includes(s.id)} />
+        ))}
+      </dl>
+    </Collapse>
   )
 }
 
@@ -210,7 +242,8 @@ export function Tariff({ data }: { data: TariffData }) {
 
   const plan = plans.find((p) => p.id === planId)!
   const chosen = services.filter((s) => selected.includes(s.id))
-  const { monthly, once, request, monthlySum, firstMonthSum } = calculate(plan.price, chosen)
+  const { monthlySum, firstMonthSum } = calculate(plan.price, chosen)
+  const groups = calculate(0, services)
 
   const toggle = (id: string) =>
     setSelected((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]))
@@ -265,51 +298,64 @@ export function Tariff({ data }: { data: TariffData }) {
                   </button>
                 ))}
               </div>
-              {services
-                .filter((s) => filter === 'all' || s.kind === filter)
-                .map((s) => (
-                  <ServiceRow
-                    key={s.id}
-                    service={s}
-                    checked={selected.includes(s.id)}
-                    onToggle={() => toggle(s.id)}
-                  />
+              {/* Промежуток — внутри строки, чтобы скрытая фильтром не оставляла пустого места */}
+              <div className="-mb-1 md:-mb-2">
+                {services.map((s) => (
+                  <Collapse key={s.id} open={filter === 'all' || s.kind === filter}>
+                    <div className="pb-1 md:pb-2">
+                      <ServiceRow
+                        service={s}
+                        checked={selected.includes(s.id)}
+                        onToggle={() => toggle(s.id)}
+                      />
+                    </div>
+                  </Collapse>
                 ))}
+              </div>
             </div>
 
             <div
               id="tariff-calculation"
-              className="flex flex-col justify-between gap-4 rounded-24 bg-accent-blue p-4 md:p-6 xl:w-100 xl:shrink-0"
+              className="flex scroll-mt-6 flex-col justify-between gap-4 rounded-24 bg-accent-blue p-4 md:p-6 xl:w-100 xl:shrink-0"
             >
-              <div className="flex flex-col gap-4">
-                <h3 className="type-h3">{calculation.title}</h3>
-                <div className="flex flex-col gap-2">
-                  <p aria-live="polite" aria-atomic className="flex flex-col gap-2">
-                    <span className="type-card-title">Каждый месяц</span>
-                    <span className="type-price text-accent-yellow">{monthlySum}</span>
-                  </p>
-                  <dl className="flex flex-col gap-2">
-                    <Line label={`Абонемент ${plan.name}`} value={rub(plan.price)} />
-                    {monthly.map((s) => (
-                      <Line key={s.id} label={s.title} value={from(s.price)} />
-                    ))}
-                  </dl>
-                </div>
-                <Group title="Разово" items={once} value={(s) => from(s.price)} />
+              <div>
+                <h3 className="mb-4 type-h3">{calculation.title}</h3>
+                <p aria-live="polite" aria-atomic className="flex flex-col gap-2">
+                  <span className="type-card-title">Каждый месяц</span>
+                  <span className="type-price text-accent-yellow">{monthlySum}</span>
+                </p>
+                <dl>
+                  <Line label={`Абонемент ${plan.name}`} value={rub(plan.price)} />
+                  {groups.monthly.map((s) => (
+                    <Line
+                      key={s.id}
+                      label={s.title}
+                      value={from(s.price)}
+                      open={selected.includes(s.id)}
+                    />
+                  ))}
+                </dl>
+                <Group
+                  title="Разово"
+                  items={groups.once}
+                  selected={selected}
+                  value={(s) => from(s.price)}
+                />
                 <Group
                   title={'По\u00a0запросу, в\u00a0сумму не\u00a0входит'}
-                  items={request}
+                  items={groups.request}
+                  selected={selected}
                   value={() => 'рассчитаем'}
                 />
-                {firstMonthSum && (
-                  <>
-                    <hr className="h-px border-0 bg-bg-white/30" />
-                    <dl>
-                      <Line label={'Всего в\u00a0первый месяц'} value={firstMonthSum} />
-                    </dl>
-                  </>
-                )}
-                {!chosen.length && <p className="type-body-m">{calculation.hint}</p>}
+                <Collapse open={!!firstMonthSum}>
+                  <hr className="mt-4 mb-2 h-px border-0 bg-bg-white/30" />
+                  <dl>
+                    <Line label={'Всего в\u00a0первый месяц'} value={firstMonthSum ?? ''} />
+                  </dl>
+                </Collapse>
+                <Collapse open={!chosen.length}>
+                  <p className="pt-4 type-body-m">{calculation.hint}</p>
+                </Collapse>
               </div>
               <div className="flex flex-col gap-3">
                 <ButtonPrimary href={calculation.cta.href} className="w-full">

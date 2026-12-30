@@ -7,7 +7,6 @@ import type { ComponentProps, ReactNode } from 'react'
 
 const icons = {
   'arrow-right': { size: [24, 24], stroke: 2, d: 'M3 12H21M14 19L21 12L14 5' },
-  'arrow-up': { size: [24, 44], stroke: 4, d: 'M12 40.5V3.5M20 11.5L12 3.5L4 11.5' },
   'arrow-up-right': { size: [16, 16], stroke: 1.65, d: 'M3 13L13 3M13 11.5V3H4.5' },
   check: { size: [16, 16], stroke: 1.75, d: 'M3 8.5L6.5 12L13 4.5' },
   'chevron-down': { size: [16, 16], stroke: 1.75, d: 'M4 6L8 10L12 6' },
@@ -61,6 +60,24 @@ export function Rich({ text, accent }: { text: string; accent: string }) {
     ) : (
       part
     ),
+  )
+}
+
+/**
+ * Плавное появление и скрытие по высоте: строка сетки 0fr ↔ 1fr, работает во всех браузерах. Содержимому нужны
+ * min-h-0 и overflow-hidden, а отступы — внутри него: иначе не сожмётся до 0. Скрытое недоступно и с клавиатуры.
+ */
+export const collapse = (open: boolean) =>
+  `grid transition-[grid-template-rows,margin,opacity,visibility] duration-250 ease-out motion-reduce:transition-none ${
+    open ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0'
+  }`
+
+export function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className={`grid-cols-[minmax(0,1fr)] ${collapse(open)}`}>
+      {/* Поле 4 — место для кольца фокуса, его режет overflow */}
+      <div className="-m-1 min-h-0 overflow-hidden p-1">{children}</div>
+    </div>
   )
 }
 

@@ -17,6 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="ru"
+      // Плавная прокрутка (globals.css) — для ссылок внутри страницы, переход между страницами — сразу
+      data-scroll-behavior="smooth"
       // Сверху — закреплённая шапка, снизу до 1280 — полоса с суммой тарифа (72): фокус не прячется под ними
       className={`${hauora.variable} ${bounded.variable} scroll-pt-16 scroll-pb-24 xl:scroll-pt-19 xl:scroll-pb-0`}
     >

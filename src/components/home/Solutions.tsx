@@ -27,9 +27,10 @@ export function Solutions() {
 
           <div className="grid gap-grid-gutter lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
             {directions.map((d) => (
+              // Низ фона — цвета списка: иначе тёмный просвечивает по кромке нижних скруглений
               <article
                 key={d.title}
-                className="flex flex-col overflow-clip rounded-24 bg-bg-navy shadow-card lg:row-span-4 lg:grid lg:grid-rows-subgrid"
+                className="flex flex-col overflow-clip rounded-24 bg-linear-to-b from-bg-navy from-50% to-bg-soft to-50% shadow-card lg:row-span-4 lg:grid lg:grid-rows-subgrid"
               >
                 <div className="flex flex-col gap-2 p-6 text-text-inverse">
                   <h3 className="type-h3">{d.title}</h3>
