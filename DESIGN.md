@@ -88,11 +88,12 @@
 | Компонент Figma (id) | Компонент кода | Заметки |
 |---|---|---|
 | Logo `3011:1021` | `public/images/logo.svg` в `Header` | экспорт из Figma (текст в кривых, фон доски вычищен); заменить файлом от клиента |
-| Icon/arrow-up-right `3011:1037`, chevron-right `3011:1039`, arrow-right `3011:1041`, arrow-up `3011:1043`, menu `3019:499` | `Icon` (`src/components/ui.tsx`) | пути скачанных SVG инлайном, `currentColor` |
+| Icon/arrow-up-right `3011:1037`, chevron-right `3011:1039`, arrow-right `3011:1041`, menu `3019:499` | `Icon` (`src/components/ui.tsx`) | пути скачанных SVG инлайном, `currentColor` |
 | Media Logos `3011:1048` | `public/images/media-logos.svg` в `Media` | пока один SVG из Figma; файлы изданий от клиента |
 | Button / Primary `3034:334` (Style × State) | `ButtonPrimary` (`ui.tsx`) | высота 48; Style=Yellow, Navy (на жёлтом и белом), Outline (вторичная); Default, Hover, Focus, Pressed; в коде — `look` |
 | Button / More `3034:352` (State) | `ButtonMore` (`ui.tsx`) | высота 40: полоса + круг, вся кнопка — ссылка; Default, Hover, Focus, Pressed |
 | Icon Button / Slider `3012:290` (Direction × State) | в `Team` | кейс один — кнопки `disabled`; Default, Hover, Focus, Disabled; в макете обе стрелки Disabled |
+| Toggle в «О кейсе» (не компонент; раскрытый вид — секция `3280:4434`) | в `Team` | длинный текст — 3 строки (последняя гаснет в фон) и «Читать полностью» / «Свернуть»: `<details>` рядом с текстом хранит состояние, без JS |
 | Number Badge `3012:294` | в `Cases` | 40×40 |
 | Case Card `3014:268` | `Cases` | 400×256, в ряду зазор 32 (от 1024; по самой высокой), r24, поля 16; выделения в описании — Bounded |
 | Direction Item `3014:300` (Fill=None/Glass) | в `Solutions` | высота по содержимому, r8, поля 16/8; от 1024 пункты трёх карточек — на общих линиях (`subgrid`, ровно 3 карточки по 3 пункта: четвёртый ляжет на третий) |
@@ -131,6 +132,8 @@
   Фокус у скрытого поля внутри карточки или строки — кольцо на обёртке: `has-focus-visible:focus-ring`.
 - Hover — только под `@media (hover: hover)`, на тач-экранах его нет.
 - Переход цвета — 150 мс `ease-out`; сдвиг стрелки — `transform`, при `prefers-reduced-motion: reduce` не двигается (цвет меняется).
+- **Высота не меняется рывком** (30.12.2026, просьба заказчика): всё, что раскрывается, появляется или прячется, — 250 мс `ease-out` через строку сетки `0fr` ↔ `1fr` (работает и в Safari, и в Firefox, `interpolate-size` — только в Chrome). Готовое: `<details>` — само (`globals.css`), остальное — `Collapse` / `collapse()` из `ui.tsx`. Отступы — внутри содержимого, иначе не сожмётся до 0.
+- **Прокрутка внутри страницы — плавная** (`scroll-behavior` на `html`). Блок, на который ведёт ссылка, не прижимается к шапке: нет своего поля сверху — `scroll-mt-6` (24). Выбранный абонемент, если не виден целиком, встаёт по центру экрана; виден — страница не двигается. Скрытое поле внутри карточки-`<label>` — на всю карточку с `opacity-0`, а не `sr-only`: к `sr-only` браузер при нажатии рывком прокручивает страницу.
 - Disabled — прозрачность 18 % (стрелка в начале или конце ряда), в коде `disabled` + `aria-disabled`.
 
 Заполнить: поведение сложных блоков (слайдер, меню, попапы).

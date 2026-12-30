@@ -5,6 +5,12 @@
    Фоны секций при этом на всю ширину. Класс max-w-page. */
 @theme {
   --container-page: 1920px;
+  --animate-reveal: reveal 250ms ease-out;
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {
@@ -44,21 +50,32 @@ body {
   }
 }
 
-/* <details> раскрывается плавно там, где браузер умеет анимировать высоту auto; в остальных — сразу. */
-@supports (interpolate-size: allow-keywords) {
-  @media (prefers-reduced-motion: no-preference) {
-    details {
-      interpolate-size: allow-keywords;
-    }
-    details::details-content {
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      block-size: auto;
-    }
+/* Прокрутка по ссылкам и к полю в фокусе — плавная. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* <details> раскрывается плавно: строка сетки 0fr → 1fr умеют все браузеры, interpolate-size — только Chrome.
+   Где нет ::details-content, раскрывается сразу. Отступ сверху — внутри содержимого, иначе строка не сожмётся до 0. */
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    /* Прячет visibility, а не content-visibility: его Safari не анимирует и закрывал бы рывком */
+    content-visibility: visible;
+    visibility: hidden;
+    transition:
+      grid-template-rows 250ms ease-out,
+      visibility 250ms;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: hidden;
   }
 }

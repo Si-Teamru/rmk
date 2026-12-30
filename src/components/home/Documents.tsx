@@ -24,7 +24,7 @@ function Row({ index }: { index: number }) {
     <li
       className={`relative flex items-start gap-2 pt-2 pb-4 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-text-primary/16 md:gap-4 md:pt-2.5 ${
         index === packages.length - 1 ? 'after:hidden' : index === half - 1 ? 'lg:after:hidden' : ''
-      } ${index === VISIBLE - 1 ? 'max-md:group-not-data-open/list:after:hidden' : ''} ${index >= VISIBLE ? 'package-more max-md:group-not-data-open/list:hidden' : ''}`}
+      } ${index === VISIBLE - 1 ? 'max-md:group-not-data-open/list:after:hidden' : ''} ${index >= VISIBLE ? 'package-more max-md:group-not-data-open/list:hidden max-md:group-data-open/list:animate-reveal' : ''}`}
     >
       <span className="flex h-11 w-8 shrink-0 items-center type-step-number text-accent-blue md:h-10">
         {String(index + 1).padStart(2, '0')}
@@ -36,11 +36,16 @@ function Row({ index }: { index: number }) {
           <summary className="relative flex w-fit cursor-pointer list-none items-center gap-1 rounded-4 type-body-s transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-inset-y-3 hover:text-accent-blue [&::-webkit-details-marker]:hidden">
             <span className="opacity-75">{p.count}</span>
             <span className="sr-only">: {p.title}</span>
-            <Icon name="chevron-down" className="opacity-75 group-open/details:rotate-180" />
+            <Icon
+              name="chevron-down"
+              className="opacity-75 transition-transform duration-250 ease-out group-open/details:rotate-180 motion-reduce:transition-none"
+            />
           </summary>
-          <ul className="flex flex-col gap-2 pt-3 type-body-s opacity-90">
+          <ul className="flex flex-col gap-2 type-body-s opacity-90">
             {p.documents.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d} className="first:pt-3">
+                {d}
+              </li>
             ))}
           </ul>
         </details>
